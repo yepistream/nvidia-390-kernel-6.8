@@ -1,6 +1,6 @@
 # nvidia-390 on modern kernels (Debian/Ubuntu family)
 
-The legacy NVIDIA 390.157 driver — the last one supporting Fermi — is widely
+The legacy NVIDIA 390.157 driver the last one supporting Fermi is widely
 documented as requiring kernel 5.15 on Ubuntu-family systems. Ubuntu decided
 not to patch it for the rest of Jammy's life, and the community PPAs carry
 patches up to 6.2 and stop.
@@ -63,13 +63,12 @@ SPECTRE_V2_RETPOLINE ?= 0
 
 Hardcoded since 2018. It isn't detecting anything. It feeds
 `-DNV_SPECTRE_V2=0`, and `common/inc/nv-retpoline.h:28` gates on
-`#if (NV_SPECTRE_V2 == 0)` to define `__x86_indirect_thunk_*` itself — NVIDIA
+`#if (NV_SPECTRE_V2 == 0)` to define `__x86_indirect_thunk_*` itself NVIDIA
 did that because in 2018 not every kernel exported them.
 
 So 390 has always shipped duplicate retpoline thunks. It didn't matter on 5.15
 because objtool wasn't checking. Ubuntu's `6.8.0-136` has the backported
-objtool that does, and a retpoline thunk is by definition a bare indirect jump
-— so objtool flags exactly what it exists to flag.
+objtool that does, and a retpoline thunk is by definition a bare indirect jump, so objtool flags exactly what it exists to flag.
 
 Setting it to `1` fixes it, and as a side effect the driver starts using the
 kernel's real retpolines instead of its own passthroughs. Spectre v2 mitigation
@@ -99,7 +98,7 @@ sudo ./nv390-kernel-fix.sh --revert
 ```
 
 It picks patches by version, so targeting a newer kernel pulls more of the
-series automatically. Keep your old kernel installed — it stays in GRUB under
+series automatically. Keep your old kernel installed it stays in GRUB under
 Advanced options, so a bad boot costs you one menu selection.
 
 Afterwards:
@@ -131,7 +130,7 @@ which card and kernel.
 ## Beyond 6.8
 
 The AUR series covers up to 7.0, so 6.12 and 6.18 LTS should both be
-reachable. I haven't tested either — jammy's HWE track ends at 6.8, so going
+reachable. I haven't tested either jammy's HWE track ends at 6.8, so going
 further means sourcing a kernel from outside the distro repos.
 
 There is no 6.9 or 6.11 patch because those releases didn't break anything.
@@ -140,7 +139,7 @@ One warning if you go past 6.8: **`kernel-6.10.patch` is not version-gated**,
 and it makes `nv_follow_pfn()` return `-1` when `follow_pfn` is absent (removed
 in 6.10). That's not a build fix, it's removing a code path in `os-mlock.c`.
 Harmless below 6.10 where `follow_pfn` still exists. Above it, something
-quietly stops working — probably UVM-related, but I haven't chased it. The
+quietly stops working probably UVM-related, but I haven't chased it. The
 script warns when it selects that patch.
 
 ## Credit
